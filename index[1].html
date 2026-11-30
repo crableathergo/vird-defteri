@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vird Defteri</title>
+<meta name="description" content="Cemaatle namaz, sabah ve akşam zikri, günlük Kur’an ve hadis virdi takibi.">
+<meta name="theme-color" content="#15526a">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vird">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+
+/* Layout: tek sütun, yatay çizgilerle ayrılmış bölümler; üstte günlük özet, ortada namaz ve zikir, altta haftalık tablo. */
+:root {
+  --font-display: "Amiri", "Noto Naskh Arabic", Georgia, serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bg: #e6f1f6;
+  --surface: #ffffff;
+  --fg: #153039;
+  --muted: #4d6b77;
+  --line: #cadfe8;
+  --accent: #15526a;
+  --accent-fg: #ffffff;
+  --accent-soft: #dcecf4;
+  --gold: #28a8e0;
+  --gold-soft: #dcecf4;
+  --danger: #a33a2c;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1c24;
+    --surface: #11262f;
+    --fg: #e3f0f5;
+    --muted: #8fb0be;
+    --line: #1d3b48;
+    --accent: #4fb6e6;
+    --accent-fg: #062030;
+    --accent-soft: #14323f;
+    --gold: #5cc0ee;
+    --gold-soft: #153746;
+    --danger: #e08a7b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1c24;
+  --surface: #11262f;
+  --fg: #e3f0f5;
+  --muted: #8fb0be;
+  --line: #1d3b48;
+  --accent: #4fb6e6;
+  --accent-fg: #062030;
+  --accent-soft: #14323f;
+  --gold: #5cc0ee;
+  --gold-soft: #153746;
+  --danger: #e08a7b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+#app { max-width: 560px; margin: 0 auto; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; margin: 0; text-wrap: balance; }
+h1 { font-size: 2.1rem; line-height: 1.1; }
+h2 { font-size: 1.4rem; line-height: 1.2; }
+.date { margin: 0 0 4px; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.top { display: grid; gap: 12px; padding-bottom: 20px; }
+.sum { display: grid; gap: 6px; }
+.sumline { display: flex; justify-content: space-between; gap: 12px; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sumline b { color: var(--fg); font-weight: 600; }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .25s ease; }
+.nudge { margin: 0; font-size: .9rem; color: var(--muted); min-height: 1.4em; }
+section { border-top: 1px solid var(--line); padding-block: 22px; display: grid; gap: 14px; }
+.hint { margin: 0; color: var(--muted); font-size: .85rem; }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.tag { font-size: .75rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 2px 10px; border-radius: 99px; }
+
+/* namaz */
+.zks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.zk { padding: 14px 8px; }
+.zk b { font-size: .95rem; }
+.prayers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.pr { display: grid; justify-items: center; gap: 2px; padding: 12px 2px 10px; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; min-height: 84px; transition: background .15s, border-color .15s; }
+.pr b { font-weight: 600; font-size: .82rem; }
+.pr small { font-size: .7rem; color: var(--muted); }
+.pr .tick { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; margin-bottom: 4px; font-size: .8rem; line-height: 1; }
+.pr[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.pr[aria-pressed="true"] small { color: var(--accent-fg); opacity: .8; }
+.pr[aria-pressed="true"] .tick { border-color: var(--accent-fg); }
+
+/* zikir */
+.tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--accent-soft); border-radius: 12px; padding: 4px; gap: 4px; }
+.tab { border: 0; background: transparent; border-radius: 9px; padding: 9px 8px; font-size: .88rem; font-weight: 500; color: var(--muted); display: flex; justify-content: center; gap: 8px; }
+.tab span { font-variant-numeric: tabular-nums; opacity: .8; }
+.tab[aria-selected="true"] { background: var(--surface); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 40px 40px; gap: 6px; align-items: stretch; }
+.rmain { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 14px 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; min-height: 56px; }
+.rname { font-size: .92rem; overflow-wrap: anywhere; }
+.rcount { font-size: .85rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted); }
+.rbar { grid-column: 1 / -1; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.rbar i { display: block; height: 100%; background: var(--accent); transition: width .2s ease; }
+.row.done .rmain { background: var(--accent-soft); border-color: transparent; }
+.row.done .rcount { color: var(--accent); }
+.ricon { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; font-size: 1.05rem; color: var(--muted); }
+.ricon.hide { visibility: hidden; }
+.ricon.danger { color: var(--danger); }
+.edit { display: grid; gap: 10px; border: 1px dashed var(--line); border-radius: 12px; padding: 14px; }
+.addrow { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 8px; }
+input[type="text"], input[type="number"] { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; width: 100%; min-width: 0; }
+label.f { display: grid; gap: 4px; font-size: .78rem; color: var(--muted); }
+.btn { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-fg); border-radius: 10px; padding: 9px 16px; font-weight: 600; font-size: .88rem; }
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn.warn { border-color: var(--danger); color: var(--danger); background: transparent; }
+.linkbtn { border: 0; background: transparent; color: var(--accent); font-size: .85rem; font-weight: 600; padding: 6px 2px; text-decoration: underline; text-underline-offset: 3px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+
+/* vird */
+.vrow { display: grid; gap: 8px; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 14px; }
+.vrow.done { background: var(--accent-soft); border-color: transparent; }
+.vtop { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.vtop b { display: block; font-weight: 600; }
+.vtop small { color: var(--muted); font-size: .78rem; }
+.step { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }
+.step button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); font-size: 1.2rem; line-height: 1; }
+.step button.plus { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.step .n { min-width: 4.2em; text-align: center; font-weight: 600; }
+.step .n em { font-style: normal; color: var(--muted); font-weight: 400; }
+details.goals summary { cursor: pointer; color: var(--accent); font-size: .85rem; font-weight: 600; padding: 4px 0; }
+.goalgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 8px; }
+
+/* hafta */
+.wk { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 340px; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 2px; text-align: center; }
+th { font-size: .66rem; font-weight: 600; color: var(--muted); letter-spacing: .02em; padding-block: 10px 6px; }
+th:first-child, td:first-child { text-align: left; padding-left: 12px; white-space: nowrap; }
+td:first-child { font-size: .8rem; color: var(--muted); line-height: 1.25; }
+td:first-child small { display: block; font-size: .68rem; opacity: .85; }
+tr.future { opacity: .45; }
+.cell:disabled { cursor: default; }
+tr + tr td { border-top: 1px solid var(--line); }
+tr.today td:first-child { color: var(--fg); font-weight: 600; }
+tr.today td { background: var(--accent-soft); }
+.cell { width: 26px; height: 26px; border-radius: 7px; border: 1.5px solid var(--line); background: transparent; padding: 0; }
+.cell[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
+.cell[aria-pressed="true"]::after { content: "✓"; color: var(--accent-fg); font-size: .78rem; font-weight: 700; }
+.dots { display: inline-flex; gap: 4px; }
+.dots i, .mk { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--line); vertical-align: middle; }
+.dots i.on, .mk.on { background: var(--gold); border-color: var(--gold); }
+.mk.half { background: linear-gradient(90deg, var(--gold) 50%, transparent 50%); border-color: var(--gold); }
+.legend { margin: 0; font-size: .75rem; color: var(--muted); }
+.foot { margin: 0; padding-top: 18px; border-top: 1px solid var(--line); font-size: .75rem; color: var(--muted); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 380px) {
+  h1 { font-size: 1.8rem; }
+  .pr { min-height: 78px; }
+  .pr b { font-size: .75rem; }
+}
+
+.tline { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 8px 18px; align-items: end; font-size: .88rem; color: var(--muted); }
+.tline b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.tline > span { padding-bottom: 10px; }
+select { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; width: 100%; min-width: 0; }
+.pr:disabled { cursor: default; opacity: .55; }
+.pr[aria-pressed="true"]:disabled { opacity: 1; }
+.zk .win { font-variant-numeric: tabular-nums; }
+.repbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+@media (max-width: 380px) { .repbar { grid-template-columns: 1fr; } .tline { grid-template-columns: auto auto; } .tline label { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+(function () {
+  "use strict";
+  var LS = "vird-defteri-v1";
+  var PR = [["Sabah", 2], ["Öğle", 4], ["İkindi", 4], ["Akşam", 3], ["Yatsı", 4]];
+  var PRS = ["Sab", "Öğl", "İki", "Akş", "Yat"];
+  var DAYS = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+  var DS = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+  var MON = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+  function fresh() { return { v: 1, t: 0, days: {}, cfg: { q: 5, h: 1 } }; }
+  function valid(o) { return o && o.v === 1 && o.days && o.cfg && o.cfg.q && o.cfg.h; }
+  function loadLocal() {
+    try { var r = localStorage.getItem(LS); if (r) { var o = JSON.parse(r); if (valid(o)) return o; } } catch (e) {}
+    return fresh();
+  }
+  var S = loadLocal();
+  var hour = new Date().getHours();
+  var ui = { go: false };
+
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function key(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function rd(k) { var d = S.days[k]; return d || { p: [0, 0, 0, 0, 0], zm: 0, ze: 0, q: 0, h: 0 }; }
+  function wd(k) { return S.days[k] || (S.days[k] = { p: [0, 0, 0, 0, 0], zm: 0, ze: 0, q: 0, h: 0 }); }
+
+  /* vakitler: seçilen şehre göre yaklaşık hesaplanır (imsak 18°, ikindi gölge 1 kat, UTC+3) */
+  var CITY_DATA = "Adana,37.00,35.32;Adıyaman,37.76,38.28;Afyonkarahisar,38.76,30.54;Ağrı,39.72,43.05;Aksaray,38.37,34.03;Amasya,40.65,35.83;Ankara,39.93,32.86;Antalya,36.90,30.70;Ardahan,41.11,42.70;Artvin,41.18,41.82;Aydın,37.85,27.84;Balıkesir,39.65,27.89;Bartın,41.64,32.34;Batman,37.89,41.13;Bayburt,40.26,40.23;Bilecik,40.14,29.98;Bingöl,38.88,40.50;Bitlis,38.40,42.11;Bolu,40.73,31.61;Burdur,37.72,30.29;Bursa,40.19,29.06;Çanakkale,40.15,26.41;Çankırı,40.60,33.62;Çorum,40.55,34.95;Denizli,37.78,29.09;Diyarbakır,37.91,40.24;Düzce,40.84,31.16;Edirne,41.68,26.56;Elazığ,38.67,39.22;Erzincan,39.75,39.49;Erzurum,39.90,41.27;Eskişehir,39.78,30.52;Gaziantep,37.07,37.38;Giresun,40.91,38.39;Gümüşhane,40.46,39.48;Hakkâri,37.58,43.74;Hatay,36.40,36.35;Iğdır,39.92,44.04;Isparta,37.76,30.55;İstanbul,41.01,28.98;İzmir,38.42,27.14;Kahramanmaraş,37.58,36.94;Karabük,41.20,32.63;Karaman,37.18,33.22;Kars,40.60,43.10;Kastamonu,41.38,33.78;Kayseri,38.72,35.49;Kilis,36.72,37.12;Kırıkkale,39.85,33.52;Kırklareli,41.74,27.23;Kırşehir,39.15,34.17;Kocaeli,40.77,29.92;Konya,37.87,32.48;Kütahya,39.42,29.98;Malatya,38.35,38.31;Manisa,38.61,27.43;Mardin,37.31,40.74;Mersin,36.80,34.64;Muğla,37.22,28.36;Muş,38.74,41.49;Nevşehir,38.62,34.71;Niğde,37.97,34.68;Ordu,40.98,37.88;Osmaniye,37.07,36.25;Rize,41.02,40.52;Sakarya,40.78,30.40;Samsun,41.29,36.33;Siirt,37.93,41.94;Sinop,42.03,35.15;Sivas,39.75,37.02;Şanlıurfa,37.16,38.80;Şırnak,37.52,42.46;Tekirdağ,41.00,27.51;Tokat,40.31,36.55;Trabzon,41.00,39.72;Tunceli,39.11,39.55;Uşak,38.68,29.41;Van,38.49,43.38;Yalova,40.65,29.27;Yozgat,39.82,34.81;Zonguldak,41.46,31.80";
+  var CITIES = CITY_DATA.split(";").map(function (r) { var a = r.split(","); return [a[0], +a[1], +a[2]]; });
+  function cityObj() {
+    var n = S.cfg.city || "İstanbul";
+    for (var i = 0; i < CITIES.length; i++) if (CITIES[i][0] === n) return CITIES[i];
+    return CITIES[0];
+  }
+  function sun(date, lat, lon) {
+    var R = Math.PI / 180;
+    var N = Math.floor((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 0)) / 864e5);
+    var g = 2 * Math.PI / 365 * (N - 0.5);
+    var eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+    var dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+    var noon = 720 - 4 * lon - eq + 180;
+    var la = lat * R;
+    function ha(alt) {
+      var c = (Math.sin(alt) - Math.sin(la) * Math.sin(dec)) / (Math.cos(la) * Math.cos(dec));
+      return Math.acos(Math.max(-1, Math.min(1, c))) / R * 4;
+    }
+    var asrAlt = Math.atan(1 / (1 + Math.tan(Math.abs(la - dec))));
+    return { im: noon - ha(-18 * R), ik: noon + ha(asrAlt) };
+  }
+  function fmt(m) { m = Math.round(m); return pad(Math.floor(m / 60)) + ":" + pad(m % 60); }
+  /* gün imsakla başlar: imsaktan önce hâlâ önceki günün akşam zikri vaktidir */
+  function ctx(now) {
+    var c = cityObj(), t = sun(now, c[1], c[2]);
+    var mins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+    var active = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (mins < t.im) active.setDate(active.getDate() - 1);
+    return { t: t, active: active, tk: key(active), phase: (mins >= t.im && mins < t.ik) ? "m" : "e", city: c[0] };
+  }
+
+  /* kayıt: önce tarayıcı, giriş varsa hesaba da yedeklenir */
+  var ref = null, timer = 0, pushing = false, dirty = false;
+  function persist() {
+    S.t = Date.now();
+    var keys = Object.keys(S.days).sort();
+    if (keys.length > 180) keys.slice(0, keys.length - 180).forEach(function (k) { delete S.days[k]; });
+    try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {}
+    if (ref) { clearTimeout(timer); timer = setTimeout(push, 900); }
+  }
+  function push() {
+    if (!ref) return;
+    if (pushing) { dirty = true; return; }
+    pushing = true;
+    ref.set({ json: JSON.stringify(S), t: S.t }).catch(function () {}).then(function () {
+      pushing = false;
+      if (dirty) { dirty = false; timer = setTimeout(push, 900); }
+    });
+  }
+  function prog(n, total) { return total > 0 ? Math.min(100, Math.round(n * 100 / total)) : 0; }
+
+
+  /* haftalık PDF raporu: sayfa tuvale çizilir, tek görselli A4 PDF olarak paketlenir */
+  function weekData(wo) {
+    var A = ctx(new Date()).active, off = (A.getDay() + 6) % 7;
+    var mon = new Date(A.getFullYear(), A.getMonth(), A.getDate() - off - 7 * wo), days = [];
+    for (var i = 0; i < 7; i++) {
+      var dt = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+      days.push({ dt: dt, d: rd(key(dt)), fut: wo === 0 && i > off });
+    }
+    return { mon: mon, days: days };
+  }
+  function rangeLabel(w) {
+    var a = w.days[0].dt, b = w.days[6].dt;
+    return a.getDate() + (a.getMonth() === b.getMonth() ? "" : " " + MON[a.getMonth()]) + " – " + b.getDate() + " " + MON[b.getMonth()] + " " + b.getFullYear();
+  }
+  function drawReport(w) {
+    var W = 1240, H = 1754, M = 90, cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    var g = cv.getContext("2d");
+    var INK = "#153039", MUT = "#4d6b77", LINE = "#cadfe8", GRN = "#15526a", SOFT = "#dcecf4";
+    var SANS = "Inter, system-ui, sans-serif", SERIF = "Amiri, Georgia, serif";
+    function text(t, x, y, font, color, align) { g.font = font; g.fillStyle = color; g.textAlign = align || "left"; g.textBaseline = "alphabetic"; g.fillText(t, x, y); }
+    function round(x, y, w2, h2, r, fill, stroke) {
+      g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w2, y, x + w2, y + h2, r); g.arcTo(x + w2, y + h2, x, y + h2, r); g.arcTo(x, y + h2, x, y, r); g.arcTo(x, y, x + w2, y, r); g.closePath();
+      if (fill) { g.fillStyle = fill; g.fill(); }
+      if (stroke) { g.strokeStyle = stroke; g.lineWidth = 2; g.stroke(); }
+    }
+    function mark(cx, cy, done) {
+      if (done) {
+        g.beginPath(); g.arc(cx, cy, 21, 0, Math.PI * 2); g.fillStyle = GRN; g.fill();
+        g.beginPath(); g.moveTo(cx - 9, cy + 1); g.lineTo(cx - 3, cy + 8); g.lineTo(cx + 10, cy - 8);
+        g.strokeStyle = "#fff"; g.lineWidth = 4; g.lineCap = "round"; g.lineJoin = "round"; g.stroke();
+      } else round(cx - 19, cy - 19, 38, 38, 9, null, LINE);
+    }
+    g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+
+    text("VİRD DEFTERİ", M, 120, "600 22px " + SANS, MUT);
+    text("Haftalık Rapor", M, 198, "700 76px " + SERIF, INK);
+    text(rangeLabel(w), M, 250, "400 30px " + SANS, MUT);
+
+    var cfg = S.cfg, P = 0, ZM = 0, ZE = 0, Q = 0, HH = 0, n = 0;
+    w.days.forEach(function (x) {
+      if (x.fut) return;
+      n++;
+      x.d.p.forEach(function (v) { P += v ? 1 : 0; });
+      ZM += x.d.zm ? 1 : 0; ZE += x.d.ze ? 1 : 0; Q += x.d.q || 0; HH += x.d.h || 0;
+    });
+    var stats = [["Cemaatle namaz", P, n * 5], ["Sabah zikri", ZM, n], ["Akşam zikri", ZE, n], ["Kur’an sayfası", Q, n * cfg.q], ["Hadis", HH, n * cfg.h]];
+    var bw = 200, gap = 15, by = 300;
+    stats.forEach(function (s, i) {
+      var x = M + i * (bw + gap);
+      round(x, by, bw, 150, 16, SOFT, null);
+      text(s[0], x + 18, by + 42, "600 21px " + SANS, MUT);
+      text(String(s[1]), x + 18, by + 108, "700 58px " + SERIF, INK);
+      g.font = "700 58px " + SERIF;
+      var tw = g.measureText(String(s[1])).width;
+      text("/ " + s[2], x + 26 + tw, by + 108, "400 24px " + SANS, MUT);
+    });
+
+    var cols = [210, 96, 96, 96, 96, 96, 92, 92, 92, 92], heads = [["", ""], ["Sabah", ""], ["Öğle", ""], ["İkindi", ""], ["Akşam", ""], ["Yatsı", ""], ["Sabah", "zikri"], ["Akşam", "zikri"], ["Kur’an", "sayfa"], ["Hadis", "adet"]];
+    var ty = 520, hh = 84, rh = 92, x0 = M;
+    round(M, ty, W - 2 * M, hh + rh * 7, 16, null, LINE);
+    var cx = x0;
+    heads.forEach(function (hd, i) {
+      var mid = cx + cols[i] / 2;
+      if (i > 0) {
+        if (hd[1]) { text(hd[0], mid, ty + 36, "600 20px " + SANS, MUT, "center"); text(hd[1], mid, ty + 62, "600 20px " + SANS, MUT, "center"); }
+        else text(hd[0], mid, ty + 54, "600 20px " + SANS, MUT, "center");
+      }
+      cx += cols[i];
+    });
+    w.days.forEach(function (x, r) {
+      var y = ty + hh + r * rh, cy = y + rh / 2;
+      g.beginPath(); g.moveTo(M, y); g.lineTo(W - M, y); g.strokeStyle = LINE; g.lineWidth = 2; g.stroke();
+      text(DAYS[x.dt.getDay()], M + 20, cy - 2, "600 27px " + SANS, INK);
+      text(x.dt.getDate() + " " + MON[x.dt.getMonth()], M + 20, cy + 26, "400 20px " + SANS, MUT);
+      var px = x0 + cols[0];
+      function cell(i, fn) { var mid = px + cols[i] / 2; fn(mid); px += cols[i]; }
+      for (var j = 0; j < 5; j++) (function (j) { cell(j + 1, function (mid) { if (x.fut) text("–", mid, cy + 8, "400 26px " + SANS, MUT, "center"); else mark(mid, cy, x.d.p[j]); }); })(j);
+      cell(6, function (mid) { if (x.fut) text("–", mid, cy + 8, "400 26px " + SANS, MUT, "center"); else mark(mid, cy, x.d.zm); });
+      cell(7, function (mid) { if (x.fut) text("–", mid, cy + 8, "400 26px " + SANS, MUT, "center"); else mark(mid, cy, x.d.ze); });
+      cell(8, function (mid) {
+        if (x.fut) return text("–", mid, cy + 8, "400 26px " + SANS, MUT, "center");
+        var v = x.d.q || 0; text(v + "/" + cfg.q, mid, cy + 9, (v >= cfg.q ? "700 " : "500 ") + "26px " + SANS, v >= cfg.q ? GRN : v > 0 ? INK : MUT, "center");
+      });
+      cell(9, function (mid) {
+        if (x.fut) return text("–", mid, cy + 8, "400 26px " + SANS, MUT, "center");
+        var v = x.d.h || 0; text(v + "/" + cfg.h, mid, cy + 9, (v >= cfg.h ? "700 " : "500 ") + "26px " + SANS, v >= cfg.h ? GRN : v > 0 ? INK : MUT, "center");
+      });
+    });
+
+    var ly = ty + hh + rh * 7 + 60;
+    mark(M + 21, ly, true); text("yapıldı", M + 54, ly + 8, "400 22px " + SANS, MUT);
+    mark(M + 190, ly, false); text("yapılmadı", M + 223, ly + 8, "400 22px " + SANS, MUT);
+    text("–  henüz gelmedi", M + 390, ly + 8, "400 22px " + SANS, MUT);
+    var now = new Date();
+    text("Oluşturulma: " + now.getDate() + " " + MON[now.getMonth()] + " " + now.getFullYear() + " · Vird Defteri", M, H - 80, "400 20px " + SANS, MUT);
+    return cv;
+  }
+  function pdfFromJpeg(jpeg, w, h) {
+    var enc = new TextEncoder(), parts = [], offs = [], len = 0;
+    function add(u8) { parts.push(u8); len += u8.length; }
+    function str(s) { add(enc.encode(s)); }
+    function obj(n, body) { offs[n] = len; str(n + " 0 obj\n" + body + "\nendobj\n"); }
+    str("%PDF-1.4\n");
+    obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+    obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+    obj(3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>");
+    offs[4] = len;
+    str("4 0 obj\n<< /Type /XObject /Subtype /Image /Width " + w + " /Height " + h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpeg.length + " >>\nstream\n");
+    add(jpeg);
+    str("\nendstream\nendobj\n");
+    var c = "q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
+    obj(5, "<< /Length " + c.length + " >>\nstream\n" + c + "\nendstream");
+    var xr = len;
+    str("xref\n0 6\n0000000000 65535 f \n");
+    for (var n = 1; n <= 5; n++) str(String(offs[n]).padStart(10, "0") + " 00000 n \n");
+    str("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xr + "\n%%EOF\n");
+    var out = new Uint8Array(len), p = 0;
+    parts.forEach(function (u) { out.set(u, p); p += u.length; });
+    return out;
+  }
+  function b64ToBytes(b) { var bin = atob(b), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+  async function makeReport() {
+    ui.msg = "";
+    try {
+      try { await Promise.all([document.fonts.load("700 76px Amiri"), document.fonts.load("400 24px Inter"), document.fonts.load("600 24px Inter")]); } catch (e) {}
+      var w = weekData(ui.rw || 0), cv = drawReport(w);
+      var jpeg = b64ToBytes(cv.toDataURL("image/jpeg", 0.92).split(",")[1]);
+      var pdf = pdfFromJpeg(jpeg, cv.width, cv.height);
+      var name = "vird-raporu-" + key(w.mon) + ".pdf", blob = new Blob([pdf], { type: "application/pdf" }), file = null;
+      try { file = new File([blob], name, { type: "application/pdf" }); } catch (e2) {}
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: "Vird raporu" });
+        ui.msg = "";
+      } else {
+        var an = document.createElement("a");
+        an.href = URL.createObjectURL(blob); an.download = name; document.body.appendChild(an); an.click(); an.remove();
+        setTimeout(function () { URL.revokeObjectURL(an.href); }, 5000);
+        ui.msg = "PDF indirildi.";
+      }
+    } catch (e) {
+      ui.msg = e && e.name === "AbortError" ? "" : "PDF oluşturulamadı. Tekrar deneyin.";
+    }
+    render();
+  }
+
+  function render() {
+    var now = new Date(), c = ctx(now), A = c.active, tk = c.tk, d = rd(tk), cfg = S.cfg;
+    var pc = d.p.reduce(function (a, b) { return a + (b ? 1 : 0); }, 0);
+    var mD = !!d.zm, eD = !!d.ze;
+    var qOk = d.q >= cfg.q, hOk = d.h >= cfg.h;
+    var total = pc + (mD ? 1 : 0) + (eD ? 1 : 0) + (qOk ? 1 : 0) + (hOk ? 1 : 0);
+    var hr = now.getHours(), nudge = "";
+    if (total === 9) nudge = "Bugünkü vird tamam. Allah kabul etsin.";
+    else if (c.phase === "m" && !mD) nudge = "Sabah zikri vakti ikindi namazına kadar sürüyor.";
+    else if (c.phase === "e" && !eD) nudge = "Akşam zikri vakti imsağa kadar sürüyor.";
+    else if (hr >= 19 && (!qOk || !hOk)) nudge = "Kur’an ve hadis virdi henüz tamamlanmadı.";
+
+    var h = "";
+    h += '<header class="top"><div><p class="date">' + DAYS[A.getDay()] + " · " + A.getDate() + " " + MON[A.getMonth()] + " " + A.getFullYear() + '</p><h1>Vird Defteri</h1></div>';
+    h += '<div class="sum"><div class="sumline"><span>Bugün</span><span><b>' + total + "</b> / 9 tamamlandı</span></div>";
+    h += '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="9" aria-valuenow="' + total + '"><i style="width:' + prog(total, 9) + '%"></i></div></div>';
+    h += '<p class="nudge">' + esc(nudge) + "</p></header>";
+
+    /* namaz */
+    h += '<section><div class="head"><h2>Cemaatle namaz</h2>' + (pc === 5 ? '<span class="tag">Beş vakit tamam</span>' : '<span class="hint">' + pc + " / 5</span>") + "</div>";
+    h += '<p class="hint">Cemaatle kılınan vakitleri işaretleyin.</p><div class="prayers">';
+    PR.forEach(function (p, i) {
+      var on = d.p[i] ? "true" : "false";
+      h += '<button class="pr" data-act="pr" data-d="' + tk + '" data-i="' + i + '" aria-pressed="' + on + '"><span class="tick">' + (d.p[i] ? "✓" : "") + "</span><b>" + p[0] + "</b></button>";
+    });
+    h += "</div></section>";
+
+    /* zikir */
+    h += '<section><div class="head"><h2>Sabah ve akşam zikri</h2><span class="hint">' + ((mD ? 1 : 0) + (eD ? 1 : 0)) + ' / 2</span></div>';
+    h += '<p class="hint">Sabah zikri imsaktan ikindi namazına kadar, akşam zikri ikindi namazından imsağa kadar yapılır. Vaktinde dokunarak işaretleyin.</p>';
+    h += '<div class="tline"><span>İmsak <b>' + fmt(c.t.im) + '</b></span><span>İkindi <b>' + fmt(c.t.ik) + '</b></span><label class="f" for="city">Şehir<select id="city">';
+    CITIES.forEach(function (ct) { h += '<option value="' + esc(ct[0]) + '"' + (ct[0] === c.city ? " selected" : "") + ">" + esc(ct[0]) + "</option>"; });
+    h += "</select></label></div><div class=\"zks\">";
+    [["zm", "Sabah zikri", mD, "m", fmt(c.t.im) + " – " + fmt(c.t.ik)], ["ze", "Akşam zikri", eD, "e", fmt(c.t.ik) + " – " + fmt(c.t.im)]].forEach(function (z) {
+      var open = c.phase === z[3];
+      var st = z[2] ? "Yapıldı" : open ? "Yapılmadı" : (z[3] === "e" ? "İkindiden sonra başlar" : "Vakti geçti");
+      h += '<button class="pr zk" data-act="zk" data-k="' + z[0] + '"' + (open ? "" : " disabled") + ' aria-pressed="' + (z[2] ? "true" : "false") + '"><span class="tick">' + (z[2] ? "✓" : "") + "</span><b>" + z[1] + "</b><small>" + st + '</small><small class="win">' + z[4] + "</small></button>";
+    });
+    h += '</div><p class="legend">Vakitler seçilen şehre göre hesaplanır; Diyanet takvimindeki vakitlerle birkaç dakika fark olabilir.</p></section>';
+
+    /* vird */
+    h += '<section><div class="head"><h2>Günlük vird</h2></div>';
+    [["q", "Kur’an", "sayfa", cfg.q, d.q], ["h", "Hadis", "hadis", cfg.h, d.h]].forEach(function (v) {
+      var ok = v[4] >= v[3];
+      h += '<div class="vrow' + (ok ? " done" : "") + '"><div class="vtop"><div><b>' + v[1] + "</b><small>" + (ok ? "Hedef tamam" : "Hedef: " + v[3] + " " + v[2]) + '</small></div>';
+      h += '<div class="step"><button data-act="vdec" data-k="' + v[0] + '" aria-label="' + v[1] + " bir azalt" + '">−</button><span class="n">' + v[4] + "<em> / " + v[3] + '</em></span><button class="plus" data-act="vinc" data-k="' + v[0] + '" aria-label="' + v[1] + " bir artır" + '">+</button></div></div>';
+      h += '<div class="bar"><i style="width:' + prog(v[4], v[3]) + '%"></i></div></div>';
+    });
+    h += '<details class="goals"' + (ui.go ? " open" : "") + '><summary>Hedefleri değiştir</summary><div class="goalgrid"><label class="f" for="goal-q">Kur’an (sayfa)<input id="goal-q" type="number" min="1" max="604" inputmode="numeric" value="' + cfg.q + '"></label>';
+    h += '<label class="f" for="goal-h">Hadis (adet)<input id="goal-h" type="number" min="1" max="99" inputmode="numeric" value="' + cfg.h + '"></label></div></details></section>';
+
+    /* hafta */
+    var rows = "", weekP = 0;
+    var off = (A.getDay() + 6) % 7;
+    for (var i = 0; i < 7; i++) {
+      var dt = new Date(A.getFullYear(), A.getMonth(), A.getDate() - off + i), k = key(dt), dd = rd(k), fut = i > off;
+      var lab = DAYS[dt.getDay()] + "<small>" + dt.getDate() + " " + MON[dt.getMonth()].slice(0, 3) + "</small>";
+      rows += '<tr class="' + (i === off ? "today" : fut ? "future" : "") + '"><td>' + lab + "</td>";
+      for (var j = 0; j < 5; j++) {
+        weekP += dd.p[j] ? 1 : 0;
+        rows += '<td><button class="cell" data-act="pr" data-d="' + k + '" data-i="' + j + '" aria-pressed="' + (dd.p[j] ? "true" : "false") + '"' + (fut ? " disabled" : "") + ' aria-label="' + DAYS[dt.getDay()] + " " + dt.getDate() + " " + PR[j][0] + ' cemaatle"></button></td>';
+      }
+      rows += '<td><span class="dots"><i class="' + (!!dd.zm ? "on" : "") + '"></i><i class="' + (!!dd.ze ? "on" : "") + '"></i></span></td>';
+      rows += '<td><span class="mk ' + (dd.q >= cfg.q ? "on" : dd.q > 0 ? "half" : "") + '"></span></td>';
+      rows += '<td><span class="mk ' + (dd.h >= cfg.h ? "on" : dd.h > 0 ? "half" : "") + '"></span></td></tr>';
+    }
+    h += '<section><div class="head"><h2>Bu hafta</h2><span class="hint">Cemaatle: ' + weekP + " / 35</span></div><div class=\"wk\"><table><thead><tr><th></th>";
+    PRS.forEach(function (n) { h += "<th>" + n + "</th>"; });
+    h += "<th>Zikir</th><th>Kur’an</th><th>Hadis</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
+    h += '<p class="legend">Hafta Pazartesi’den başlar. Namaz kutularına dokunarak geçmiş günleri de işaretleyebilirsiniz. Zikir sütununda sol nokta sabah, sağ nokta akşam; yarım nokta hedefin bir kısmı demektir.</p></section>';
+    h += '<section><div class="head"><h2>Haftalık rapor</h2></div><p class="hint">Seçilen haftanın tablosunu ve özetini A4 PDF olarak indirin.</p><div class="repbar"><label class="f" for="rep-week">Hafta<select id="rep-week">';
+    [["Bu hafta", 0], ["Geçen hafta", 1], ["2 hafta önce", 2], ["3 hafta önce", 3]].forEach(function (o) {
+      h += '<option value="' + o[1] + '"' + ((ui.rw || 0) === o[1] ? " selected" : "") + ">" + o[0] + " · " + rangeLabel(weekData(o[1])) + "</option>";
+    });
+    h += '</select></label><button class="btn" data-act="pdf">PDF olarak indir</button></div><p class="hint" role="status">' + esc(ui.msg || "") + "</p></section>";
+    h += '<p class="foot">Kayıtlar yalnızca bu telefonda tutulur. Tarayıcı verilerini silerseniz kayıtlar da silinir.</p>';
+
+    document.getElementById("app").innerHTML = h;
+  }
+
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest ? e.target.closest("[data-act]") : null;
+    if (!el) return;
+    var a = el.getAttribute("data-act"), cx = ctx(new Date()), tk = cx.tk, d;
+    if (a === "pdf") { makeReport(); return; }
+    if (a === "pr") {
+      d = wd(el.getAttribute("data-d")); var i = +el.getAttribute("data-i"); d.p[i] = d.p[i] ? 0 : 1; persist();
+    } else if (a === "zk") { var zk = el.getAttribute("data-k"); if ((zk === "zm") !== (cx.phase === "m")) return; d = wd(tk); d[zk] = d[zk] ? 0 : 1; persist(); }
+    else if (a === "vinc") { d = wd(tk); var k = el.getAttribute("data-k"); d[k] = Math.min(999, (d[k] || 0) + 1); persist(); }
+    else if (a === "vdec") { d = wd(tk); var k2 = el.getAttribute("data-k"); d[k2] = Math.max(0, (d[k2] || 0) - 1); persist(); }
+    else return;
+    render();
+  });
+  document.addEventListener("change", function (e) {
+    var v = parseInt(e.target.value, 10);
+    if (e.target.id === "city") { S.cfg.city = e.target.value; persist(); render(); return; }
+    if (e.target.id === "rep-week") { ui.rw = v || 0; ui.msg = ""; render(); return; }
+    if (e.target.id === "goal-q" && v >= 1) { S.cfg.q = Math.min(604, v); persist(); render(); }
+    else if (e.target.id === "goal-h" && v >= 1) { S.cfg.h = Math.min(99, v); persist(); render(); }
+  });
+  document.addEventListener("toggle", function (e) {
+    if (e.target.classList && e.target.classList.contains("goals")) ui.go = e.target.open;
+  }, true);
+  document.addEventListener("visibilitychange",function () { if (!document.hidden) render(); });
+
+  var last = ctx(new Date());
+  setInterval(function () { var c2 = ctx(new Date()); if (c2.tk !== last.tk || c2.phase !== last.phase) { last = c2; render(); } }, 30000);
+  render();
+  if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); }); }
+})();
+</script>
+</body>
+</html>
