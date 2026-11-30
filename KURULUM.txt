@@ -1,0 +1,21 @@
+VİRD DEFTERİ: YAYINLAMA VE KURULUM
+
+Bu klasördeki dosyaların hepsini aynı yere yükleyin (index.html, manifest.webmanifest, sw.js ve png dosyaları).
+
+1) Yayınlama (GitHub Pages, ücretsiz, telefondan yapılabilir)
+ - github.com'da hesap açın, "New repository" ile yeni bir depo oluşturun (örn. vird-defteri), herkese açık (Public) olsun.
+ - "Add file > Upload files" ile bu klasördeki dosyaları yükleyip "Commit changes" deyin.
+ - Settings > Pages bölümünde Source olarak "Deploy from a branch", Branch olarak "main" ve "/ (root)" seçip kaydedin.
+ - Bir iki dakika sonra adres şu olur: https://KULLANICIADINIZ.github.io/vird-defteri/
+
+2) WhatsApp ile paylaşma
+ - Yukarıdaki adresi arkadaşlarınıza gönderin. Adres tarayıcıda açılır.
+
+3) Telefona kurma
+ - iPhone: Linki Safari'de açın, Paylaş simgesine dokunun, "Ana Ekrana Ekle"yi seçin.
+ - Android: Linki Chrome'da açın, sağ üstteki menüden "Uygulamayı yükle" (veya "Ana ekrana ekle") seçin.
+
+Notlar
+ - Herkesin kaydı yalnızca kendi telefonunda tutulur. Tarayıcı verileri silinirse kayıtlar da silinir.
+ - İlk açılıştan sonra internet olmadan da çalışır.
+ - Güncelleme için dosyaları aynı adla yeniden yüklemeniz yeterlidir.
